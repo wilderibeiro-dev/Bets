@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PG Predictor - Dashboard de Análise</title>
+    <!-- Tailwind CSS para estilização moderna -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome para ícones -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between">
+
+    <!-- Header / Barra de Navegação -->
+    <header class="border-b border-slate-800 bg-slate-900/50 backdrop-blur-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <div class="bg-amber-500 text-slate-950 p-2 rounded-lg font-bold text-lg tracking-wider">
+                    PG
+                </div>
+                <span class="text-xl font-bold bg-gradient-to-r from-amber-400 to-orange-500 bg-clip-text text-transparent">
+                    Predictor Studio
+                </span>
+            </div>
+            
+            <!-- Status de Conexão com o Servidor -->
+            <div class="flex items-center gap-2 bg-emerald-500/10 text-emerald-400 px-3 py-1.5 rounded-full text-xs font-medium border border-emerald-500/20">
+                <span class="relative flex h-2 w-2">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                </span>
+                Servidor PG: Conectado
+            </div>
+        </div>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow w-full">
+        <!-- Boas-vindas e Filtros -->
+        <div class="mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div>
+                <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Galeria de Análises</h1>
+                <p class="text-slate-400 mt-1 text-sm sm:text-base">Selecione um jogo para atualizar a previsão de assertividade baseada no algoritmo simulado.</p>
+            </div>
+            <button onclick="atualizarTodosOsSinais()" class="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-slate-950 font-bold px-5 py-2.5 rounded-xl transition duration-300 flex items-center justify-center gap-2 text-sm shadow-lg shadow-orange-500/20">
+                <i class="fa-solid fa-rotate"></i> Atualizar Todos
+            </button>
+        </div>
+
+        <!-- Grid de Jogos (Galeria) -->
+        <div id="games-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Os cards dos jogos serão gerados dinamicamente via JS -->
+        </div>
+    </main>
+
+    <!-- Rodapé -->
+    <footer class="border-t border-slate-900 bg-slate-950/80 py-6 text-center text-xs text-slate-500">
+        <div class="max-w-7xl mx-auto px-4">
+            <p>© 2026 PG Predictor. Aplicação de simulação analítica para fins demonstrativos e educacionais.</p>
+            <p class="mt-1">Lembre-se: jogos de azar devem ser tratados como entretenimento. Não há garantia de ganhos.</p>
+        </div>
+    </footer>
+
+    <!-- Lógica da Aplicação -->
+    <script>
+        // Banco de dados simulado dos principais jogos PG Soft
+        const gamesDatabase = [
+            {
+                id: "fortune-tiger",
+                title: "Fortune Tiger",
+                subtitle: "O Jogo do Tigre",
+                image: "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=400&auto=format&fit=crop&q=60&ixlib=rb-4.0.3", // Placeholder ilustrativo
+                color: "from-orange-500 to-red-600",
+                prediction: 8.5,
+                recomendedPlay: "3 Rodadas Normais / 5 Turbo"
+            },
+            {
+                id: "fortune-ox",
+                title: "Fortune Ox",
+                subtitle: "O Jogo do Touro",
+                image: "https://images.unsplash.com/photo-1594787318286-3d835c1d207f?w=400&auto=format&fit=crop&q=60&ixlib=rb-4.0.3",
+                color: "from-amber-500 to-yellow-600",
+                prediction: 7.2,
+                recomendedPlay: "5 Rodadas Normais / 5 Turbo"
+            },
+            {
+                id: "fortune-rabbit",
+                title: "Fortune Rabbit",
+                subtitle: "O Jogo do Coelho",
+                image: "https://images.unsplash.com/photo-1585110396000-c9ffd4e4b308?w=400&auto=format&fit=crop&q=60&ixlib=rb-4.0.3",
+                color: "from-pink-500 to-rose-600",
+                prediction: 9.1,
+                recomendedPlay: "10 Rodadas Turbo"
+            },
+            {
+                id: "fortune-mouse",
+                title: "Fortune Mouse",
+                subtitle: "O Jogo do Rato",
+                image: "https://images.unsplash.com/photo-1425082661705-1834bfd09dca?w=400&auto=format&fit=crop&q=60&ixlib=rb-4.0.3",
+                color: "from-purple-500 to-indigo-600",
+                prediction: 6.8,
+                recomendedPlay: "7 Rodadas Normais"
+            },
+            {
+                id: "dragon-hatch",
+                title: "Dragon Hatch",
+                subtitle: "O Jogo do Dragão",
+                image: "https://images.unsplash.com/photo-1579546929518-9e396f3cc809?w=400&auto=format&fit=crop&q=60&ixlib=rb-4.0.3",
+                color: "from-emerald-500 to-teal-600",
+                prediction: 8.0,
+                recomendedPlay: "12 Rodadas Turbo"
+            },
+            {
+                id: "ganesha-gold",
+                title: "Ganesha Gold",
+                subtitle: "O Jogo do Elefante",
+                image: "https://images.unsplash.com/photo-1604871000636-074fa5117945?w=400&auto=format&fit=crop&q=60&ixlib=rb-4.0.3",
+                color: "from-blue-500 to-cyan-600",
+                prediction: 5.4,
+                recomendedPlay: "6 Rodadas Normais"
+            }
+        ];
+
+        // Função para renderizar os cards na tela
+        function renderGames() {
+            const grid = document.getElementById('games-grid');
+            grid.innerHTML = '';
+
+            gamesDatabase.forEach(game => {
+                // Determina a cor com base na pontuação de previsão (1-10)
+                let scoreColor = "text-emerald-400";
+                if (game.prediction < 5) {
+                    scoreColor = "text-red-400";
+                } else if (game.prediction < 7.5) {
+                    scoreColor = "text-amber-400";
+                }
+
+                const cardHtml = `
+                    <div id="card-${game.id}" class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl transition-all duration-300 hover:border-slate-700 hover:shadow-2xl flex flex-col">
+                        <!-- Cabeçalho Visual com Gradiente -->
+                        <div class="h-28 bg-gradient-to-r ${game.color} p-4 flex flex-col justify-end relative">
+                            <div class="absolute inset-0 bg-slate-950/40"></div>
+                            <div class="relative z-10">
+                                <span class="text-[10px] uppercase font-bold tracking-wider bg-slate-950/60 px-2 py-0.5 rounded-full text-amber-400">PG SOFT</span>
+                                <h3 class="text-lg font-bold text-white mt-1">${game.title}</h3>
+                                <p class="text-xs text-white/80">${game.subtitle}</p>
+                            </div>
+                        </div>
+
+                        <!-- Detalhes e Métricas -->
+                        <div class="p-5 flex-grow flex flex-col justify-between">
+                            <div>
+                                <!-- Indicador de Assertividade / Força do Sinal -->
+                                <div class="flex items-center justify-between mb-3">
+                                    <span class="text-xs text-slate-400 font-medium">Força da Previsão:</span>
+                                    <span class="text-xl font-black ${scoreColor}" id="score-${game.id}">
+                                        ${game.prediction.toFixed(1)} <span class="text-xs font-normal text-slate-500">/10</span>
+                                    </span>
+                                </div>
+
+                                <!-- Barra de progresso visual -->
+                                <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden mb-4">
+                                    <div id="bar-${game.id}" class="h-full bg-gradient-to-r from-amber-500 to-orange-500 transition-all duration-1000" style="width: ${game.prediction * 10}%"></div>
+                                </div>
+
+                                <!-- Recomendação -->
+                                <div class="bg-slate-950/60 p-3 rounded-lg border border-slate-800/80 mb-4 text-xs">
+                                    <div class="text-slate-500 font-semibold uppercase tracking-wider mb-1">Entrada Sugerida:</div>
+                                    <div class="text-slate-300 font-medium flex items-center gap-1.5" id="strategy-${game.id}">
+                                        <i class="fa-solid fa-gamepad text-amber-500"></i> ${game.recomendedPlay}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Botão de Ação individual -->
+                            <button onclick="atualizarSinalIndividual('${game.id}')" id="btn-${game.id}" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white font-semibold py-2 rounded-xl transition-colors duration-200 text-xs flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-arrows-rotate text-amber-500"></i> Analisar Algoritmo
+                            </button>
+                        </div>
+                    </div>
+                `;
+                grid.innerHTML += cardHtml;
+            });
+        }
+
+        // Simula uma nova requisição ao "servidor" para atualizar a previsão de um jogo específico
+        function atualizarSinalIndividual(gameId) {
+            const btn = document.getElementById(`btn-${gameId}`);
+            const scoreEl = document.getElementById(`score-${gameId}`);
+            const barEl = document.getElementById(`bar-${gameId}`);
+            const strategyEl = document.getElementById(`strategy-${gameId}`);
+
+            // Desativa temporariamente o botão e adiciona feedback visual de carregamento
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner animate-spin text-amber-500"></i> Analisando Servidor...`;
+
+            // Timeout para simular o tempo de resposta da rede/banco de dados (1.5 segundos)
+            setTimeout(() => {
+                const gameIndex = gamesDatabase.findIndex(g => g.id === gameId);
+                if (gameIndex !== -1) {
+                    // Gera uma previsão pseudo-aleatória entre 3.0 e 9.9
+                    const novaPrevisao = parseFloat((Math.random() * (9.9 - 3.0) + 3.0).toFixed(1));
+                    gamesDatabase[gameIndex].prediction = novaPrevisao;
+
+                    // Atualiza as estratégias com base no novo valor da previsão
+                    let novaEstrategia = "";
+                    if (novaPrevisao >= 8.0) {
+                        novaEstrategia = "10 Turbo / 10 Normais (Alta assertividade)";
+                    } else if (novaPrevisao >= 6.0) {
+                        novaEstrategia = "5 Turbo / 5 Normais";
+                    } else {
+                        novaEstrategia = "Aguarde o sinal estabilizar";
+                    }
+                    gamesDatabase[gameIndex].recomendedPlay = novaEstrategia;
+
+                    // Atualiza o DOM localmente
+                    scoreEl.innerHTML = `${novaPrevisao.toFixed(1)} <span class="text-xs font-normal text-slate-500">/10</span>`;
+                    
+                    // Modifica a cor do texto do score com base no valor
+                    scoreEl.className = "text-xl font-black";
+                    if (novaPrevisao < 5) {
+                        scoreEl.classList.add("text-red-400");
+                    } else if (novaPrevisao < 7.5) {
+                        scoreEl.classList.add("text-amber-400");
+                    } else {
+                        scoreEl.classList.add("text-emerald-400");
+                    }
+
+                    barEl.style.width = `${novaPrevisao * 10}%`;
+                    strategyEl.innerHTML = `<i class="fa-solid fa-gamepad text-amber-500"></i> ${novaEstrategia}`;
+                }
+
+                // Restaura o botão original
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fa-solid fa-arrows-rotate text-amber-500"></i> Analisar Algoritmo`;
+            }, 1200);
+        }
+
+        // Atualiza todos os sinais da galeria em lote
+        function atualizarTodosOsSinais() {
+            gamesDatabase.forEach(game => {
+                atualizarSinalIndividual(game.id);
+            });
+        }
+
+        // Inicialização do App
+        window.onload = () => {
+            renderGames();
+        };
+    </script>
+</body>
+</html>
